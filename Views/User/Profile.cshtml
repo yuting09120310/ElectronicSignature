@@ -1,0 +1,83 @@
+@model ElectronicSignature.Models.User
+@{
+    ViewData["Title"] = "個人資料";
+    var manager = ViewBag.Manager as ElectronicSignature.Models.User;
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-person-badge"></i> 個人資料與部門資訊
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">個人資訊</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">帳號:</th>
+                        <td>@Model.UserName</td>
+                    </tr>
+                    <tr>
+                        <th>顯示名稱:</th>
+                        <td>@Model.DisplayName</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>@Model.Email</td>
+                    </tr>
+                    <tr>
+                        <th>角色:</th>
+                        <td><span class="badge bg-primary">@Model.Role</span></td>
+                    </tr>
+                    <tr>
+                        <th>主管權限:</th>
+                        <td>@(Model.IsManager ? "是" : "否")</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">部門資訊</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Department != null)
+                {
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">部門名稱:</th>
+                            <td>@Model.Department.Name</td>
+                        </tr>
+                        <tr>
+                            <th>管轄單位:</th>
+                            <td>@Model.Department.JurisdictionUnit?.Name</td>
+                        </tr>
+                        @if (manager != null)
+                        {
+                            <tr>
+                                <th>直屬主管:</th>
+                                <td>@manager.DisplayName (@manager.UserName)</td>
+                            </tr>
+                            <tr>
+                                <th>主管 Email:</th>
+                                <td>@manager.Email</td>
+                            </tr>
+                        }
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted">尚未指派部門</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

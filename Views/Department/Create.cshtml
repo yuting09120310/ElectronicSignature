@@ -1,0 +1,34 @@
+@model ElectronicSignature.ViewModels.DepartmentViewModel
+@{
+    ViewData["Title"] = Model?.Id.HasValue == true ? "編輯部門" : "新增部門";
+    var jurisdictionUnits = ViewBag.JurisdictionUnits as List<ElectronicSignature.Models.JurisdictionUnit> ?? new();
+}
+
+<div class="page-header">
+    <h1 class="page-title">@ViewData["Title"]</h1>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">部門名稱</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">管轄單位</label>
+                <select asp-for="JurisdictionUnitId" class="form-control">
+                    <option value="">請選擇</option>
+                    @foreach (var unit in jurisdictionUnits)
+                    {
+                        <option value="@unit.Id">@unit.Name</option>
+                    }
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">儲存</button>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">取消</a>
+        </form>
+    </div>
+</div>

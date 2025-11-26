@@ -1,0 +1,49 @@
+@model IEnumerable<ElectronicSignature.Models.User>
+@{
+    ViewData["Title"] = "人員管理";
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-people"></i> 人員管理
+    </h1>
+    <a href="@Url.Action("Create")" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> 新增使用者
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>帳號</th>
+                    <th>顯示名稱</th>
+                    <th>部門</th>
+                    <th>角色</th>
+                    <th>主管</th>
+                    <th>Email</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.UserName</td>
+                        <td>@user.DisplayName</td>
+                        <td>@user.Department?.Name</td>
+                        <td><span class="badge bg-info">@user.Role</span></td>
+                        <td>@(user.IsManager ? "是" : "否")</td>
+                        <td>@user.Email</td>
+                        <td>
+                            <a href="@Url.Action("Edit", new { id = user.Id })" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> 編輯
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

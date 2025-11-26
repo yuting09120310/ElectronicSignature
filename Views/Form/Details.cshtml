@@ -1,0 +1,149 @@
+@model ElectronicSignature.Models.FormInstance
+@{
+    ViewData["Title"] = "表單詳情";
+    var formData = ViewBag.FormData as Dictionary<string, object>;
+    var schema = ViewBag.Schema as ElectronicSignature.ViewModels.FormSchema;
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-file-earmark-text"></i> @Model.Form?.Name - #@Model.Id
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">表單內容</h5>
+            </div>
+            <div class="card-body">
+                @if (formData != null && schema?.Fields != null)
+                {
+                    @foreach (var field in schema.Fields)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">@field.Label</label>
+                            <div class="form-control-plaintext">
+                                @(formData.ContainsKey(field.Name) ? formData[field.Name]?.ToString() : "-")
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">簽核歷程</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.ApprovalHistories.Any())
+                {
+                    <div class="timeline">
+                        @foreach (var history in Model.ApprovalHistories.OrderBy(h => h.CreatedAt))
+                        {
+                            <div class="timeline-item mb-3">
+                                <div class="d-flex">
+                                    <div class="timeline-icon me-3">
+                                        @if (history.Action == "Approved")
+                                        {
+                                            <i class="bi bi-check-circle-fill text-success" style="font-size: 1.5rem;"></i>
+                                        }
+                                        else if (history.Action == "Rejected")
+                                        {
+                                            <i class="bi bi-x-circle-fill text-danger" style="font-size: 1.5rem;"></i>
+                                        }
+                                        else if (history.Action == "Returned")
+                                        {
+                                            <i class="bi bi-arrow-return-left text-warning" style="font-size: 1.5rem;"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-circle-fill text-secondary" style="font-size: 1.5rem;"></i>
+                                        }
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">@history.ApproverUser?.DisplayName - @history.Action</div>
+                                        <div class="text-muted small">@history.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                                        @if (!string.IsNullOrEmpty(history.Comment))
+                                        {
+                                            <div class="mt-1">意見: @history.Comment</div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">尚無簽核記錄</p>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">表單資訊</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>申請人:</strong><br>@Model.ApplicantUser?.DisplayName</p>
+                <p><strong>提交時間:</strong><br>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+                <p><strong>最後更新:</strong><br>@Model.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+                <p><strong>目前狀態:</strong><br>
+                    @if (Model.Status == "Pending")
+                    {
+                        <span class="badge bg-warning">審核中</span>
+                    }
+                    else if (Model.Status == "Approved")
+                    {
+                        <span class="badge bg-success">已核准</span>
+                    }
+                    else if (Model.Status == "Rejected")
+                    {
+                        <span class="badge bg-danger">已駁回</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">@Model.Status</span>
+                    }
+                </p>
+                <p><strong>目前關卡:</strong><br>第 @Model.CurrentStageOrder 關</p>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">簽核流程</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Form?.FormStages != null)
+                {
+                    <ol class="list-group list-group-numbered">
+                        @foreach (var stage in Model.Form.FormStages.OrderBy(s => s.StageOrder))
+                        {
+                            <li class="list-group-item @(stage.StageOrder == Model.CurrentStageOrder ? "active" : "")">
+                                @stage.StageName
+                                @if (stage.ApproverUser != null)
+                                {
+                                    <br><small>簽核人: @stage.ApproverUser.DisplayName</small>
+                                }
+                                else if (stage.ApproverDepartment != null)
+                                {
+                                    <br><small>簽核部門: @stage.ApproverDepartment.Name</small>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="@Url.Action("MyForms")" class="btn btn-secondary">返回列表</a>
+</div>

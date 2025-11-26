@@ -1,0 +1,29 @@
+@model IEnumerable<ElectronicSignature.Models.Form>
+@{
+    ViewData["Title"] = "選擇表單";
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-file-earmark-plus"></i> 選擇表單類型
+    </h1>
+</div>
+
+<div class="row">
+    @foreach (var form in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-file-earmark-text"></i> @form.Name
+                    </h5>
+                    <p class="card-text text-muted">@form.Description</p>
+                    <a href="@Url.Action("Create", new { formId = form.Id })" class="btn btn-primary">
+                        選擇此表單
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

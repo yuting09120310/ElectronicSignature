@@ -1,0 +1,65 @@
+@model IEnumerable<ElectronicSignature.Models.FormInstance>
+@{
+    ViewData["Title"] = "我的表單";
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-clock-history"></i> 歷史表單
+    </h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>表單編號</th>
+                    <th>表單類型</th>
+                    <th>提交時間</th>
+                    <th>目前關卡</th>
+                    <th>狀態</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var instance in Model)
+                {
+                    <tr>
+                        <td>#@instance.Id</td>
+                        <td>@instance.Form?.Name</td>
+                        <td>@instance.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>關卡 @instance.CurrentStageOrder</td>
+                        <td>
+                            @if (instance.Status == "Pending")
+                            {
+                                <span class="badge bg-warning">審核中</span>
+                            }
+                            else if (instance.Status == "Approved")
+                            {
+                                <span class="badge bg-success">已核准</span>
+                            }
+                            else if (instance.Status == "Rejected")
+                            {
+                                <span class="badge bg-danger">已駁回</span>
+                            }
+                            else if (instance.Status == "Returned")
+                            {
+                                <span class="badge bg-info">已退回</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@instance.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="@Url.Action("Details", new { id = instance.Id })" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye"></i> 查看詳情
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

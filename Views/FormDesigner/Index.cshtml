@@ -1,0 +1,64 @@
+@model IEnumerable<ElectronicSignature.Models.Form>
+@{
+    ViewData["Title"] = "表單設計器";
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-palette"></i> 表單設計器
+    </h1>
+    <a href="@Url.Action("Create")" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 新增表單模板
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>表單名稱</th>
+                    <th>說明</th>
+                    <th>建立者</th>
+                    <th>建立時間</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var form in Model)
+                {
+                    <tr>
+                        <td>@form.Name</td>
+                        <td>@form.Description</td>
+                        <td>@form.CreatedByUser?.DisplayName</td>
+                        <td>@form.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <a href="@Url.Action("Edit", new { id = form.Id })" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> 編輯
+                            </a>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteForm(@form.Id)">
+                                <i class="bi bi-trash"></i> 刪除
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function deleteForm(id) {
+            if (confirm('確定要刪除此表單模板嗎？')) {
+                $.post('@Url.Action("Delete")', { id: id }, function(result) {
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert('刪除失敗: ' + result.message);
+                    }
+                });
+            }
+        }
+    </script>
+}

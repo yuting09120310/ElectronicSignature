@@ -1,0 +1,43 @@
+@model IEnumerable<ElectronicSignature.Models.Department>
+@{
+    ViewData["Title"] = "部門管理";
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-diagram-3"></i> 部門管理
+    </h1>
+    <a href="@Url.Action("Create")" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 新增部門
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>部門名稱</th>
+                    <th>管轄單位</th>
+                    <th>建立時間</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var dept in Model)
+                {
+                    <tr>
+                        <td>@dept.Name</td>
+                        <td>@dept.JurisdictionUnit?.Name</td>
+                        <td>@dept.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <a href="@Url.Action("Edit", new { id = dept.Id })" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> 編輯
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
